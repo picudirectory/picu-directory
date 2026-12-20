@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PICU Directory</title>
+<meta name="theme-color" content="#DB1A65">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PICU Phones">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- Password screen -->
+<main id="lock" class="lock" hidden>
+  <div class="lock-card">
+    <p class="brand">Starship PICU</p>
+    <h1>Phone directory</h1>
+    <p class="muted">Enter the team password. You only need to do this once on each phone.</p>
+    <form id="lock-form" autocomplete="off">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <p id="lock-error" class="error" role="alert"></p>
+      <button class="btn primary" type="submit" id="lock-btn">Open directory</button>
+    </form>
+  </div>
+</main>
+
+<!-- Main app -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-inner">
+      <div class="top-row">
+        <p class="brand">Starship PICU</p>
+        <button class="link-btn" id="history-btn" type="button">Recent changes</button>
+      </div>
+      <h1>Who do you need?</h1>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" placeholder="e.g. x-ray, security, reg" aria-label="Search the directory" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button id="clear" class="clear" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <p id="status" class="status" aria-live="polite"></p>
+    <div id="install" class="install" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>
+      <p><strong>Make it an app.</strong> Add it to your home screen so it opens in one tap.</p>
+      <button class="btn primary" type="button" id="install-how">Show me how</button>
+      <button class="install-close" type="button" id="install-close" aria-label="Hide this tip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <section id="recent-wrap" hidden>
+      <h2 class="section-title">Recently called</h2>
+      <ul id="recent" class="list"></ul>
+    </section>
+    <section>
+      <h2 class="section-title" id="list-title">All numbers</h2>
+      <ul id="results" class="list"></ul>
+      <div id="empty" class="empty" hidden>
+        <p><strong>No match for "<span id="empty-q"></span>".</strong></p>
+        <p class="muted">Try a shorter word, or add the number if you know it.</p>
+      </div>
+    </section>
+    <button class="btn add" id="add-btn" type="button">+ Add a number</button>
+    <p class="foot muted">To fix or remove a number, tap the pencil next to it. Every change can be undone under Recent changes.</p>
+    <p class="foot"><button class="link-btn" type="button" id="install-link">How to add this to your home screen</button></p>
+    <p class="foot muted">Made by PICU staff for PICU staff. Not an official Starship app.</p>
+  </main>
+</div>
+
+<!-- Add / edit sheet -->
+<dialog id="edit" class="sheet" aria-labelledby="edit-title">
+  <form id="edit-form" method="dialog">
+    <h2 id="edit-title">Add a number</h2>
+    <label for="f-name">Who or what</label>
+    <input id="f-name" required maxlength="120" placeholder="e.g. Radiology registrar">
+    <label for="f-number">Number</label>
+    <input id="f-number" required maxlength="40" inputmode="tel" placeholder="e.g. 5678 or 021 123 4567">
+    <label for="f-notes">Notes <span class="muted">(optional)</span></label>
+    <input id="f-notes" maxlength="200" placeholder="e.g. after hours, pager">
+    <p id="edit-error" class="error" role="alert"></p>
+    <div class="sheet-actions">
+      <button class="btn primary" type="submit" id="save-btn">Save</button>
+      <button class="btn" type="button" id="cancel-btn">Cancel</button>
+    </div>
+    <button class="btn danger" type="button" id="delete-btn" hidden>Remove this number</button>
+  </form>
+</dialog>
+
+<!-- Recent changes sheet -->
+<dialog id="history" class="sheet" aria-labelledby="history-title">
+  <div class="sheet-head">
+    <h2 id="history-title">Recent changes</h2>
+    <button class="btn" type="button" id="history-close">Close</button>
+  </div>
+  <p id="history-status" class="muted" aria-live="polite"></p>
+  <ul id="history-list" class="hist"></ul>
+</dialog>
+
+<!-- Add to home screen sheet -->
+<dialog id="install-sheet" class="sheet" aria-labelledby="install-title">
+  <div class="sheet-head">
+    <h2 id="install-title">Add to your home screen</h2>
+    <button class="btn" type="button" id="install-done">Close</button>
+  </div>
+  <p class="muted">Then it opens full screen from its own pink icon, like any other app.</p>
+  <button class="btn primary install-now" type="button" id="install-now" hidden>Add it now</button>
+  <section class="steps" id="steps-ios">
+    <h3>iPhone or iPad</h3>
+    <ol>
+      <li>Open this page in <strong>Safari</strong> (it won't work from inside another app, such as Gmail or Messages).</li>
+      <li>Tap the <strong>Share</strong> button
+        <svg class="inline-icon" viewBox="0 0 24 24" role="img" aria-label="Share icon: a square with an arrow pointing up"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg>.
+        On newer iPhones, first tap the <strong>three dots</strong> next to the web address, then <strong>Share</strong>.</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      <li>If you see <strong>Open as Web App</strong>, leave it switched on.</li>
+      <li>Tap <strong>Add</strong> at the top right.</li>
+    </ol>
+  </section>
+  <section class="steps" id="steps-android">
+    <h3>Android</h3>
+    <ol>
+      <li>Open this page in <strong>Chrome</strong>.</li>
+      <li>Tap the <strong>three dots</strong>
+        <svg class="inline-icon" viewBox="0 0 24 24" role="img" aria-label="Menu icon: three dots in a column"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+        at the top right.</li>
+      <li>Tap <strong>Add to home screen</strong> (on some phones it says <strong>Install app</strong>).</li>
+      <li>Tap <strong>Add</strong> or <strong>Install</strong>.</li>
+    </ol>
+  </section>
+  <p class="muted">You only enter the password once. After that, the app opens straight to the search box.</p>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
